@@ -71,6 +71,8 @@ import com.junkfood.seal.util.AUDIO_QUALITY
 import com.junkfood.seal.util.DownloadType.Audio
 import com.junkfood.seal.util.DownloadType.Video
 import com.junkfood.seal.util.DownloadUtil
+import com.junkfood.seal.util.PREFER_HDR
+import com.junkfood.seal.util.PREFER_HIGH_FPS
 import com.junkfood.seal.util.PlaylistResult
 import com.junkfood.seal.util.PreferenceUtil.updateBoolean
 import com.junkfood.seal.util.PreferenceUtil.updateInt
@@ -163,16 +165,24 @@ fun PlaylistSelectionPage(
     if (showVideoPresetDialog) {
         var res by remember(preferences) { mutableIntStateOf(preferences.videoResolution) }
         var format by remember(preferences) { mutableIntStateOf(preferences.videoFormat) }
+        var preferHdr by remember(preferences) { mutableStateOf(preferences.preferHdr) }
+        var preferHighFps by remember(preferences) { mutableStateOf(preferences.preferHighFps) }
 
         VideoQuickSettingsDialog(
             videoResolution = res,
             videoFormatPreference = format,
+            preferHdr = preferHdr,
+            preferHighFps = preferHighFps,
             onResolutionSelect = { res = it },
             onFormatSelect = { format = it },
+            onHdrToggle = { preferHdr = it },
+            onHighFpsToggle = { preferHighFps = it },
             onDismissRequest = { showVideoPresetDialog = false },
             onSave = {
                 VIDEO_FORMAT.updateInt(format)
                 VIDEO_QUALITY.updateInt(res)
+                PREFER_HDR.updateBoolean(preferHdr)
+                PREFER_HIGH_FPS.updateBoolean(preferHighFps)
                 preferences = DownloadUtil.DownloadPreferences.createFromPreferences()
             },
         )

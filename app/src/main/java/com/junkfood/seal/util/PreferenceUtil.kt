@@ -47,6 +47,8 @@ const val AUDIO_FORMAT = "audio_format_preferred"
 const val AUDIO_QUALITY = "audio_quality"
 const val VIDEO_FORMAT = "video_format"
 const val VIDEO_QUALITY = "quality"
+const val PREFER_HDR = "prefer_hdr"
+const val PREFER_HIGH_FPS = "prefer_high_fps"
 
 const val FORMAT_SORTING = "format_sorting"
 const val SORTING_FIELDS = "sorting_fields"
@@ -177,6 +179,21 @@ const val RES_720P = 4
 const val RES_480P = 5
 const val RES_360P = 6
 const val RES_LOWEST = 7
+const val RES_4320P = 8
+
+/** Display order of the video resolution preferences. */
+val VideoResolutionPreferenceList =
+    listOf(
+        RES_HIGHEST,
+        RES_4320P,
+        RES_2160P,
+        RES_1440P,
+        RES_1080P,
+        RES_720P,
+        RES_480P,
+        RES_360P,
+        RES_LOWEST,
+    )
 
 const val TEMPLATE_EXAMPLE = """--no-mtime -S "ext""""
 
@@ -218,6 +235,8 @@ private val BooleanPreferenceDefaults =
         NOTIFICATION to true,
         EMBED_METADATA to true,
         USE_CUSTOM_AUDIO_PRESET to false,
+        PREFER_HDR to false,
+        PREFER_HIGH_FPS to false,
     )
 
 private val IntPreferenceDefaults =
@@ -533,13 +552,14 @@ object PreferenceStrings {
         videoQualityCode: Int = PreferenceUtil.getVideoResolution()
     ): String {
         return when (videoQualityCode) {
-            1 -> "2160p"
-            2 -> "1440p"
-            3 -> "1080p"
-            4 -> "720p"
-            5 -> "480p"
-            6 -> "360p"
-            7 -> stringResource(R.string.lowest_quality)
+            RES_4320P -> "4320p (8K)"
+            RES_2160P -> "2160p (4K)"
+            RES_1440P -> "1440p"
+            RES_1080P -> "1080p"
+            RES_720P -> "720p"
+            RES_480P -> "480p"
+            RES_360P -> "360p"
+            RES_LOWEST -> stringResource(R.string.lowest_quality)
             else -> stringResource(R.string.best_quality)
         }
     }
@@ -624,7 +644,13 @@ object PreferenceStrings {
                                     else R.string.legacy
                             ),
                         )
-                    val preferredResolution = getVideoResolutionDesc(videoResolution)
+                    val preferredResolution =
+                        listOfNotNull(
+                                getVideoResolutionDesc(videoResolution),
+                                if (preferHdr) "HDR" else null,
+                                if (preferHighFps) "60fps+" else null,
+                            )
+                            .joinToString(separator = ", ")
                     listOf(preferredFormat, preferredResolution).joinToString(separator = ", ")
                 }
             }

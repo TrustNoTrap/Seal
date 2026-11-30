@@ -31,9 +31,11 @@ import androidx.compose.material.icons.outlined.ContentPaste
 import androidx.compose.material.icons.outlined.ContentPasteGo
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Link
+import androidx.compose.material.icons.outlined.QrCodeScanner
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -72,6 +74,7 @@ import com.junkfood.seal.ui.component.ClearButton
 import com.junkfood.seal.ui.component.FilledButtonWithIcon
 import com.junkfood.seal.ui.component.OutlinedButtonWithIcon
 import com.junkfood.seal.ui.component.OutlinedDismissButton
+import com.junkfood.seal.ui.component.QrCodeScannerDialog
 import com.junkfood.seal.ui.component.SealDialog
 import com.junkfood.seal.ui.page.downloadv2.configure.DownloadDialogViewModel.Action
 import com.junkfood.seal.ui.theme.ErrorTonalPalettes
@@ -138,6 +141,7 @@ private fun InputUrlPageImpl(
     var url by remember { mutableStateOf("") }
     var showPasteDialog by remember { mutableStateOf(false) }
     var showSavedUrlDialog by remember { mutableStateOf(false) }
+    var showQrScanner by remember { mutableStateOf(false) }
 
     Column(modifier = modifier) {
         Header(
@@ -152,8 +156,16 @@ private fun InputUrlPageImpl(
             label = { Text(stringResource(R.string.video_url)) },
             maxLines = 3,
             trailingIcon = {
-                if (url.isNotEmpty()) {
-                    ClearButton { url = "" }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = { showQrScanner = true }) {
+                        Icon(
+                            imageVector = Icons.Outlined.QrCodeScanner,
+                            contentDescription = stringResource(R.string.scan_qr_code),
+                        )
+                    }
+                    if (url.isNotEmpty()) {
+                        ClearButton { url = "" }
+                    }
                 }
             },
         )
@@ -163,6 +175,21 @@ private fun InputUrlPageImpl(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             contentPadding = PaddingValues(horizontal = 32.dp),
         ) {
+            item(key = "scan qr code") {
+                SuggestionChip(
+                    modifier = Modifier.animateItem(),
+                    onClick = { showQrScanner = true },
+                    label = { Text(stringResource(R.string.scan_qr_code)) },
+                    icon = {
+                        Icon(
+                            imageVector = Icons.Outlined.QrCodeScanner,
+                            contentDescription = null,
+                            modifier = Modifier.size(SuggestionChipDefaults.IconSize),
+                        )
+                    },
+                )
+            }
+
             if (urlListFromClipboard.isNotEmpty()) {
                 item(key = "paste url") {
                     SuggestionChip(
@@ -275,6 +302,28 @@ private fun InputUrlPageImpl(
             onRemoveLink = onRemoveSavedLink,
             onActionPost = onActionPost,
             onDismissRequest = { showSavedUrlDialog = false },
+        )
+    }
+
+    if (showQrScanner) {
+        QrCodeScannerDialog(
+            onDismissRequest = { showQrScanner = false },
+            onUrlScanned = { payload ->
+                val scannedUrl =
+                    findURLsFromString(payload).firstOrNull()
+                        ?: payload.trim().let { text ->
+                            if (text.contains('.') && !text.contains(' ')) {
+                                if (text.startsWith("http://") || text.startsWith("https://")) text
+                                else "https://$text"
+                            } else {
+                                text
+                            }
+                        }
+                if (scannedUrl.isNotEmpty()) {
+                    url = scannedUrl
+                }
+                showQrScanner = false
+            },
         )
     }
 }

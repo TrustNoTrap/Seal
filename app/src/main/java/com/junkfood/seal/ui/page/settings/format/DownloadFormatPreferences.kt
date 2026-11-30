@@ -6,11 +6,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ArtTrack
 import androidx.compose.material.icons.outlined.ContentCut
 import androidx.compose.material.icons.outlined.Crop
+import androidx.compose.material.icons.outlined.HdrOn
 import androidx.compose.material.icons.outlined.HighQuality
 import androidx.compose.material.icons.outlined.Movie
 import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material.icons.outlined.Sort
 import androidx.compose.material.icons.outlined.SpatialAudioOff
+import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material.icons.outlined.Subtitles
 import androidx.compose.material.icons.outlined.Sync
 import androidx.compose.material.icons.outlined.VideoFile
@@ -63,6 +65,8 @@ import com.junkfood.seal.util.PreferenceUtil.getString
 import com.junkfood.seal.util.PreferenceUtil.updateBoolean
 import com.junkfood.seal.util.PreferenceUtil.updateInt
 import com.junkfood.seal.util.PreferenceUtil.updateString
+import com.junkfood.seal.util.PREFER_HDR
+import com.junkfood.seal.util.PREFER_HIGH_FPS
 import com.junkfood.seal.util.SORTING_FIELDS
 import com.junkfood.seal.util.SUBTITLE
 import com.junkfood.seal.util.VIDEO_CLIP
@@ -108,6 +112,8 @@ fun DownloadFormatPreferences(onNavigateBack: () -> Unit, navigateToSubtitlePage
     var isFormatSelectionEnabled by FORMAT_SELECTION.booleanState
     var mergeAudioStream by MERGE_MULTI_AUDIO_STREAM.booleanState
     var showMergeAudioDialog by remember { mutableStateOf(false) }
+    var preferHdr by PREFER_HDR.booleanState
+    var preferHighFps by PREFER_HIGH_FPS.booleanState
 
     Scaffold(
         modifier = Modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -218,6 +224,31 @@ fun DownloadFormatPreferences(onNavigateBack: () -> Unit, navigateToSubtitlePage
                         enabled = !audioSwitch && !isCustomCommandEnabled && !isFormatSortingEnabled,
                     ) {
                         showVideoQualityDialog = true
+                    }
+                }
+                item { PreferenceSubtitle(text = stringResource(R.string.higher_quality)) }
+                item {
+                    PreferenceSwitch(
+                        title = stringResource(R.string.prefer_hdr),
+                        description = stringResource(R.string.prefer_hdr_desc),
+                        icon = Icons.Outlined.HdrOn,
+                        isChecked = preferHdr,
+                        enabled = !audioSwitch && !isCustomCommandEnabled && !isFormatSortingEnabled,
+                    ) {
+                        preferHdr = !preferHdr
+                        PREFER_HDR.updateBoolean(preferHdr)
+                    }
+                }
+                item {
+                    PreferenceSwitch(
+                        title = stringResource(R.string.prefer_high_frame_rate),
+                        description = stringResource(R.string.prefer_high_frame_rate_desc),
+                        icon = Icons.Outlined.Speed,
+                        isChecked = preferHighFps,
+                        enabled = !audioSwitch && !isCustomCommandEnabled && !isFormatSortingEnabled,
+                    ) {
+                        preferHighFps = !preferHighFps
+                        PREFER_HIGH_FPS.updateBoolean(preferHighFps)
                     }
                 } /*                item {
                       var embedThumbnail by EMBED_THUMBNAIL.booleanState

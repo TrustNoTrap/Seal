@@ -169,6 +169,9 @@ dependencies {
     implementation(libs.bundles.androidxCompose)
     implementation(libs.bundles.accompanist)
 
+    implementation(libs.bundles.camerax)
+    implementation(libs.zxing.core)
+
     implementation(libs.coil.kt.compose)
 
     implementation(libs.kotlinx.serialization.json)

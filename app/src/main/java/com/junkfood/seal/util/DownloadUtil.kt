@@ -239,6 +239,8 @@ object DownloadUtil {
         val forceIpv4: Boolean,
         val mergeAudioStream: Boolean,
         val mergeToMkv: Boolean,
+        val preferHdr: Boolean,
+        val preferHighFps: Boolean,
     ) {
         companion object {
             val EMPTY =
@@ -294,6 +296,8 @@ object DownloadUtil {
                     mergeAudioStream = false,
                     mergeToMkv = false,
                     useCustomAudioPreset = false,
+                    preferHdr = false,
+                    preferHighFps = false,
                 )
 
             fun createFromPreferences(): DownloadPreferences {
@@ -353,6 +357,8 @@ object DownloadUtil {
                     mergeAudioStream = false,
                     mergeToMkv =
                         (downloadSubtitle && embedSubtitle) || MERGE_OUTPUT_MKV.getBoolean(),
+                    preferHdr = PREFER_HDR.getBoolean(),
+                    preferHighFps = PREFER_HIGH_FPS.getBoolean(),
                 )
             }
         }
@@ -522,19 +528,27 @@ object DownloadUtil {
                 }
             val res =
                 when (videoResolution) {
-                    1 -> "res:2160"
-                    2 -> "res:1440"
-                    3 -> "res:1080"
-                    4 -> "res:720"
-                    5 -> "res:480"
-                    6 -> "res:360"
-                    7 -> "+res"
-                    else -> ""
+                    RES_4320P -> "res:4320"
+                    RES_2160P -> "res:2160"
+                    RES_1440P -> "res:1440"
+                    RES_1080P -> "res:1080"
+                    RES_720P -> "res:720"
+                    RES_480P -> "res:480"
+                    RES_360P -> "res:360"
+                    RES_LOWEST -> "+res"
+                    // Highest: sort by resolution (descending) so 8K/4K streams win.
+                    else -> "res"
                 }
+            val higherQualityOptions =
+                connectWithDelimiter(
+                    if (preferHdr) "hdr:12" else null,
+                    if (preferHighFps) "fps" else null,
+                    delimiter = ",",
+                )
             val sorter = if (videoFormat == FORMAT_COMPATIBILITY) {
-                connectWithDelimiter(format, res, delimiter = ",")
+                connectWithDelimiter(format, res, higherQualityOptions, delimiter = ",")
             } else {
-                connectWithDelimiter(res, format, delimiter = ",")
+                connectWithDelimiter(res, higherQualityOptions, format, delimiter = ",")
             }
             return@run sorter
         }

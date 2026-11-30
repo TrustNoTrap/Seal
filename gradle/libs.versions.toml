@@ -9,6 +9,9 @@ androidxActivity = "1.10.1"
 graphics = "1.0.1"
 constraintLayout = "1.1.0"
 
+camerax = "1.4.1"
+zxing = "3.5.3"
+
 androidxLifecycle = "2.8.7"
 androidxNavigation = "2.8.9"
 
@@ -46,6 +49,13 @@ androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = 
 android-material = { group = "com.google.android.material", name = "material", version.ref = "androidMaterial" }
 androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "androidxAppCompat" }
 androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "androidxActivity" }
+
+androidx-camera-core = { group = "androidx.camera", name = "camera-core", version.ref = "camerax" }
+androidx-camera-camera2 = { group = "androidx.camera", name = "camera-camera2", version.ref = "camerax" }
+androidx-camera-lifecycle = { group = "androidx.camera", name = "camera-lifecycle", version.ref = "camerax" }
+androidx-camera-view = { group = "androidx.camera", name = "camera-view", version.ref = "camerax" }
+
+zxing-core = { group = "com.google.zxing", name = "core", version.ref = "zxing" }
 
 androidx-lifecycle-runtimeCompose = { group = "androidx.lifecycle", name = "lifecycle-runtime-compose", version.ref = "androidxLifecycle" }
 
@@ -148,3 +158,8 @@ core = ["androidx-activity-compose",
     "android-material",
     "androidx-appcompat",
     "androidx-core-ktx"]
+
+camerax = ["androidx-camera-core",
+    "androidx-camera-camera2",
+    "androidx-camera-lifecycle",
+    "androidx-camera-view"]

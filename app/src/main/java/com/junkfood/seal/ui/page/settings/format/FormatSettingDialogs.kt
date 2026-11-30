@@ -96,9 +96,9 @@ import com.junkfood.seal.util.PreferenceUtil.updateBoolean
 import com.junkfood.seal.util.PreferenceUtil.updateInt
 import com.junkfood.seal.util.PreferenceUtil.updateString
 import com.junkfood.seal.util.RES_HIGHEST
-import com.junkfood.seal.util.RES_LOWEST
 import com.junkfood.seal.util.SUBTITLE_LANGUAGE
 import com.junkfood.seal.util.ULTRA_LOW
+import com.junkfood.seal.util.VideoResolutionPreferenceList
 import com.junkfood.seal.util.getStringDefault
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -127,7 +127,7 @@ fun VideoResolutionSelectField(
             expanded = expanded,
             onDismissRequest = { expanded = false },
         ) {
-            for (i in RES_HIGHEST..RES_LOWEST) DropdownMenuItem(
+            for (i in VideoResolutionPreferenceList) DropdownMenuItem(
                 text = { Text(PreferenceStrings.getVideoResolutionDesc(i)) },
                 onClick = {
                     onSelect(i)
@@ -181,6 +181,10 @@ fun VideoQuickSettingsDialog(
     videoFormatPreference: Int,
     onResolutionSelect: (Int) -> Unit,
     onFormatSelect: (Int) -> Unit,
+    preferHdr: Boolean = false,
+    preferHighFps: Boolean = false,
+    onHdrToggle: (Boolean) -> Unit = {},
+    onHighFpsToggle: (Boolean) -> Unit = {},
     onSave: () -> Unit = {},
     onDismissRequest: () -> Unit = {},
 ) {
@@ -223,6 +227,21 @@ fun VideoQuickSettingsDialog(
                             modifier = Modifier.padding(horizontal = 12.dp),
                             videoResolution = videoResolution,
                             onSelect = onResolutionSelect,
+                        )
+                    }
+                    item { DialogSubtitle(text = stringResource(R.string.higher_quality)) }
+                    item {
+                        DialogSwitchItem(
+                            text = stringResource(R.string.prefer_hdr),
+                            value = preferHdr,
+                            onValueChange = onHdrToggle,
+                        )
+                    }
+                    item {
+                        DialogSwitchItem(
+                            text = stringResource(R.string.prefer_high_frame_rate),
+                            value = preferHighFps,
+                            onValueChange = onHighFpsToggle,
                         )
                     }
                 }
@@ -798,7 +817,7 @@ fun VideoQualityDialog(
                 )
                 LazyColumn() {
                     //                    item { videoResolutionSelectField() }
-                    for (i in 0..7) {
+                    for (i in VideoResolutionPreferenceList) {
                         item {
                             DialogSingleChoiceItem(
                                 text = PreferenceStrings.getVideoResolutionDesc(i),
