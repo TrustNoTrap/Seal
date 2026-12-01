@@ -5,6 +5,15 @@ All notable changes (starting from v1.7.3) to stable releases will be documented
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v2.2.0][2.2.0] - 2026-12-01
+
+### Fork additions
+
+- Audio downloads sort by bitrate to select the best audio stream available
+- Audio conversion uses the encoder's best quality instead of yt-dlp's default ~128 kbps
+- Automatic signed releases: pushing a version bump to `main` or a `v*` tag builds and publishes
+  all APKs with checksums in the release notes
+
 ## [v2.1.0][2.1.0] - 2026-12-01
 
 ### Notable changes from v1.13
@@ -25,8 +34,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - 8K (4320p) option in the video-quality picker
 - "Best quality" now sorts by resolution first
 - "Prefer HDR video" and "Prefer high frame rate" format-sorting options
-- Audio downloads sort by bitrate to select the best audio stream available
-- Audio conversion uses the encoder's best quality instead of yt-dlp's default ~128 kbps
 
 ## [v1.13.0][1.13.0] - 2024-08-18
 
@@ -392,3 +399,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [1.13.0]: https://github.com/JunkFood02/Seal/releases/tag/v1.13.0
 
 [2.1.0]: https://github.com/TrustNoTrap/Seal/releases/tag/v2.1.0
+
+[2.2.0]: https://github.com/TrustNoTrap/Seal/releases/tag/v2.2.0

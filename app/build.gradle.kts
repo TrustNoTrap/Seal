@@ -47,7 +47,7 @@ android {
         applicationId = "com.junkfood.seal"
         minSdk = 24
         targetSdk = 35
-        versionCode = 201_000_400
+        versionCode = 202_000_400
         check(versionCode == currentVersionCode)
 
         versionName = baseVersionName
