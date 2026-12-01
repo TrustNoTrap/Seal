@@ -21,6 +21,14 @@ This fork of [Seal](https://github.com/JunkFood02/Seal) adds:
   yt-dlp's format sorter, so HDR/HLG and high-FPS streams win among equal resolutions. They are
   available in both the global format settings and the quick preset editor.
 - The preset summary shows the selected HDR/high-frame-rate preferences.
+- **Audio downloads always sort by bitrate**, so the highest-bitrate audio stream offered for a
+  link is selected instead of whichever audio format yt-dlp happened to rank first.
+- **Audio conversion (MP3/M4A) uses the encoder's best quality** (`--audio-quality 0`) instead of
+  yt-dlp's default quality 5, which re-encoded audio at roughly 128 kbps.
+
+> **Note on YouTube:** regular YouTube playback only exposes ~128-160 kbps audio streams
+> (`140`/`251`). The 256 kbps AAC stream (`141`) is available only to YouTube Premium accounts;
+> when a Premium cookie is configured, the new bitrate sorting picks it automatically.
 
 ## Build
 

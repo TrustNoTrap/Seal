@@ -25,6 +25,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - 8K (4320p) option in the video-quality picker
 - "Best quality" now sorts by resolution first
 - "Prefer HDR video" and "Prefer high frame rate" format-sorting options
+- Audio downloads sort by bitrate to select the best audio stream available
+- Audio conversion uses the encoder's best quality instead of yt-dlp's default ~128 kbps
 
 ## [v1.13.0][1.13.0] - 2024-08-18
 

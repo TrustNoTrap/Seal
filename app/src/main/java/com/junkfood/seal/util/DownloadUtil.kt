@@ -506,10 +506,23 @@ object DownloadUtil {
                     HIGH -> "abr~192"
                     MEDIUM -> "abr~128"
                     LOW -> "abr~64"
-                    else -> ""
+                    ULTRA_LOW -> "abr~32"
+                    // No bitrate target: let the highest available bitrate win.
+                    else -> "abr"
                 }
             return@run connectWithDelimiter(format, quality, delimiter = ",")
         }
+
+    /**
+     * Format sorter used for audio-only downloads.
+     *
+     * The "best quality" preset ([DownloadPreferences.useCustomAudioPreset] off) must still sort by
+     * bitrate, otherwise yt-dlp can pick a smaller stream (for example a 128 kbps m4a instead of a
+     * higher-bitrate opus/aac track) when several audio-only formats are offered.
+     */
+    @CheckResult
+    fun DownloadPreferences.toAudioOnlyFormatSorter(): String =
+        toAudioFormatSorter().ifEmpty { "abr" }
 
     @CheckResult
     private fun DownloadPreferences.toVideoFormatSorter(): String =
@@ -603,18 +616,23 @@ object DownloadUtil {
                     if (mergeAudioStream) {
                         addOption("--audio-multistreams")
                     }
-                } else if (convertAudio) {
-                    when (audioConvertFormat) {
-                        CONVERT_MP3 -> {
-                            addOption("--audio-format", "mp3")
-                        }
+                } else {
+                    // Prefer the highest available audio bitrate for every audio download.
+                    applyFormatSorter(preferences, toAudioOnlyFormatSorter())
+                    if (convertAudio) {
+                        // yt-dlp defaults to audio quality 5 (~128 kbps for mp3).
+                        // 0 selects the best quality the encoder offers.
+                        addOption("--audio-quality", "0")
+                        when (audioConvertFormat) {
+                            CONVERT_MP3 -> {
+                                addOption("--audio-format", "mp3")
+                            }
 
-                        CONVERT_M4A -> {
-                            addOption("--audio-format", "m4a")
+                            CONVERT_M4A -> {
+                                addOption("--audio-format", "m4a")
+                            }
                         }
                     }
-                } else {
-                    applyFormatSorter(preferences, toAudioFormatSorter())
                 }
 
                 if (embedMetadata) {
