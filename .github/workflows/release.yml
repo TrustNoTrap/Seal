@@ -1,0 +1,217 @@
+name: Release
+
+# Automatic releases:
+#   * pushing a v* tag builds and publishes that tag
+#   * pushing to main publishes the version in Version.kt if its tag does not exist yet
+#   * manual runs can re-publish an existing tag with "force"
+on:
+  push:
+    branches: ["main"]
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Re-publish even if the version tag already exists"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    name: Resolve version
+    runs-on: ubuntu-latest
+    outputs:
+      release: ${{ steps.info.outputs.release }}
+      tag: ${{ steps.info.outputs.tag }}
+      version: ${{ steps.info.outputs.version }}
+      prerelease: ${{ steps.info.outputs.prerelease }}
+      sha: ${{ steps.info.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: "21"
+          distribution: "temurin"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: sdkmanager --install "platforms;android-35" "build-tools;35.0.0" "platform-tools"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Check whether this version needs a release
+        id: info
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FORCE: ${{ inputs.force || 'false' }}
+        run: |
+          set -euo pipefail
+
+          version="$(./gradlew -q printVersion | tr -d '\r' | tail -n 1)"
+          version="${version//[[:space:]]/}"
+          if [[ -z "$version" ]]; then
+            echo "::error::Could not determine the project version"
+            exit 1
+          fi
+
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+            tag="$GITHUB_REF_NAME"
+            if [[ "$tag" != "v$version" ]]; then
+              echo "::error::Tag $tag does not match the project version v$version"
+              exit 1
+            fi
+            should_release=true
+          else
+            tag="v$version"
+            if [[ "$FORCE" == "true" ]]; then
+              should_release=true
+            elif git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+              should_release=false
+            else
+              should_release=true
+            fi
+          fi
+
+          if [[ "$version" == *-* ]]; then
+            prerelease=true
+          else
+            prerelease=false
+          fi
+
+          if [[ "$should_release" == "true" ]]; then
+            echo "Releasing $tag from $GITHUB_SHA"
+          else
+            echo "Tag $tag already exists; nothing to release."
+          fi
+
+          {
+            echo "release=$should_release"
+            echo "tag=$tag"
+            echo "version=$version"
+            echo "prerelease=$prerelease"
+            echo "sha=$GITHUB_SHA"
+          } >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Build and publish
+    needs: preflight
+    if: needs.preflight.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ needs.preflight.outputs.sha }}
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: "21"
+          distribution: "temurin"
+          cache: "gradle"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: sdkmanager --install "platforms;android-35" "build-tools;35.0.0" "platform-tools"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Configure release signing
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          ALIAS: ${{ secrets.ALIAS }}
+          KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          : "${SIGNING_KEY:?SIGNING_KEY secret is not configured}"
+          : "${ALIAS:?ALIAS secret is not configured}"
+          : "${KEY_STORE_PASSWORD:?KEY_STORE_PASSWORD secret is not configured}"
+          : "${KEY_PASSWORD:?KEY_PASSWORD secret is not configured}"
+
+          printf '%s' "$SIGNING_KEY" | base64 --decode > "$RUNNER_TEMP/release.jks"
+          cat > keystore.properties <<EOF
+          storeFile=$RUNNER_TEMP/release.jks
+          storePassword=$KEY_STORE_PASSWORD
+          keyAlias=$ALIAS
+          keyPassword=$KEY_PASSWORD
+          EOF
+          chmod 600 "$RUNNER_TEMP/release.jks" keystore.properties
+
+      - name: Run unit tests, lint and build signed release APKs
+        run: >-
+          ./gradlew
+          :app:testGenericReleaseUnitTest
+          :app:lintGenericRelease
+          :app:assembleGenericRelease
+          --stacktrace
+
+      - name: Verify APKs and generate release notes
+        env:
+          TAG: ${{ needs.preflight.outputs.tag }}
+          VERSION: ${{ needs.preflight.outputs.version }}
+          PRERELEASE: ${{ needs.preflight.outputs.prerelease }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ needs.preflight.outputs.sha }}
+        run: |
+          set -euo pipefail
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT}}"
+          APK_DIR="app/build/outputs/apk/generic/release"
+          APKSIGNER="$SDK/build-tools/35.0.0/apksigner"
+          ZIPALIGN="$SDK/build-tools/35.0.0/zipalign"
+          AAPT2="$SDK/build-tools/35.0.0/aapt2"
+
+          for apk in "$APK_DIR"/*.apk; do
+            echo "::group::Verifying $(basename "$apk")"
+            "$APKSIGNER" verify --verbose --print-certs "$apk"
+            "$ZIPALIGN" -c -P 16 4 "$apk"
+            "$AAPT2" dump badging "$apk" | head -n 1
+            echo "::endgroup::"
+          done
+
+          CERT="$("$APKSIGNER" verify --print-certs "$APK_DIR"/*arm64-v8a*.apk \
+            | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' \
+            | head -n 1 | tr '[:lower:]' '[:upper:]')"
+          test -n "$CERT"
+
+          python3 .github/scripts/release_notes.py \
+            --tag "$TAG" \
+            --version "$VERSION" \
+            --apk-dir "$APK_DIR" \
+            --changelog CHANGELOG.md \
+            --cert "$CERT" \
+            --commit "$SHA" \
+            --repo "$REPO" \
+            --prerelease "$PRERELEASE" \
+            --aapt2 "$AAPT2" \
+            --output release-notes.md
+
+          cat release-notes.md
+
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.preflight.outputs.tag }}
+          target_commitish: ${{ needs.preflight.outputs.sha }}
+          name: Seal ${{ needs.preflight.outputs.version }}
+          body_path: release-notes.md
+          files: app/build/outputs/apk/generic/release/*.apk
+          fail_on_unmatched_files: true
+          prerelease: ${{ needs.preflight.outputs.prerelease == 'true' }}
+          make_latest: ${{ needs.preflight.outputs.prerelease == 'false' }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -19,3 +19,10 @@ tasks.register("clean", Delete::class) {
     delete(rootProject.layout.buildDirectory)
 }
 
+tasks.register("printVersion") {
+    group = "help"
+    description = "Prints the current application version name."
+    val versionName = currentVersion.name
+    doLast { println(versionName) }
+}
+

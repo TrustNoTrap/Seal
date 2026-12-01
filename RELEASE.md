@@ -38,7 +38,7 @@ keyPassword=<key password>
 > Play Store/F-Droid update channels cannot be continued.
 
 For CI, provide the same values as repository secrets used by
-`.github/workflows/android.yml`:
+`.github/workflows/release.yml`:
 
 | Secret               | Value                                                        |
 | -------------------- | ------------------------------------------------------------ |
@@ -52,6 +52,29 @@ Generate the Base64 value locally with:
 ```powershell
 [Convert]::ToBase64String([IO.File]::ReadAllBytes("release.jks"))
 ```
+
+## Automated releases
+
+`.github/workflows/release.yml` builds, verifies and publishes signed releases automatically.
+
+- **Version bump on `main`** — when `currentVersion` changes and the matching `v<version>` tag does
+  not exist yet, the workflow builds the APKs, creates the tag and publishes the release. Push the
+  version bump to `main`; no manual tagging is required.
+- **Tag push** — pushing an existing `v*` tag checks that it matches `Version.kt` and publishes
+  that tag.
+- **Manual run** — open **Actions → Release → Run workflow**. Enable `force` to re-publish a tag
+  that already exists.
+
+The workflow only publishes when the version is new, so ordinary commits to `main` do not create
+duplicate releases. Versions containing `-alpha`, `-beta` or `-rc` are published as pre-releases;
+stable versions are marked as the latest release.
+
+It runs the unit tests and lint, builds all five APKs, verifies the v2 signature and 16 KB page
+alignment, and embeds the SHA-256 hash of every APK in the release notes. There is no separate
+checksum file.
+
+The required repository secrets are listed in the table above. Never commit `release.jks` or
+`keystore.properties`.
 
 ## Build
 
