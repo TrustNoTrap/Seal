@@ -5,7 +5,7 @@ All notable changes (starting from v1.7.3) to stable releases will be documented
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [v2.0.0][2.0.0] - unreleased
+## [v2.1.0][2.1.0] - unreleased
 
 ### Notable changes from v1.13
 
@@ -18,6 +18,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Select from formats/playlists in Quick Download
 - Predictive back animation support for Android 14+
 - Bump up minimum API level to 24 (Android 7.0)
+
+### Fork additions
+
+- QR code scanner in the new-task sheet (CameraX + ZXing, fully offline)
+- 8K (4320p) option in the video-quality picker
+- "Best quality" now sorts by resolution first
+- "Prefer HDR video" and "Prefer high frame rate" format-sorting options
 
 ## [v1.13.0][1.13.0] - 2024-08-18
 
@@ -381,3 +388,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [1.12.1]: https://github.com/JunkFood02/Seal/releases/tag/v1.12.1
 
 [1.13.0]: https://github.com/JunkFood02/Seal/releases/tag/v1.13.0
+
+[2.1.0]: https://github.com/TrustNoTrap/Seal/releases/tag/v2.1.0

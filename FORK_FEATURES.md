@@ -28,6 +28,8 @@ This fork of [Seal](https://github.com/JunkFood02/Seal) adds:
 ./gradlew :app:assembleGenericDebug
 ```
 
+For a signed, minified release build, see [RELEASE.md](RELEASE.md).
+
 > **Note:** KSP (used by Room) currently rejects project paths that contain spaces. Build from a
 > directory whose full path has no spaces.
 

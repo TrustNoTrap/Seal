@@ -16,4 +16,7 @@
 .cxx
 local.properties
 /keystore.properties
+*.jks
+*.keystore
+/dist/
 .kotlin
