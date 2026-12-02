@@ -30,6 +30,14 @@ This fork of [Seal](https://github.com/JunkFood02/Seal) adds:
 > (`140`/`251`). The 256 kbps AAC stream (`141`) is available only to YouTube Premium accounts;
 > when a Premium cookie is configured, the new bitrate sorting picks it automatically.
 
+## YouTube Music support
+
+- The bundled `youtubedl-android` runtime is **0.18.1**, which ships yt-dlp **2025.11.12** and a
+  QuickJS JavaScript runtime. The previously bundled yt-dlp (2024.09.27) failed on
+  `music.youtube.com` links with `HTTP Error 400: Bad Request` / `Please sign in`.
+- The in-app updater (**Settings → About → Update yt-dlp**) keeps the extractor current without
+  waiting for a new app release.
+
 ## Build
 
 ```sh
